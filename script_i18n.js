@@ -108,9 +108,17 @@ function readFile(file) {
   reader.readAsText(file);
 }
 
+// Kryptografisch sicherer Zufall (ohne Modulo-Bias): liefert eine Ganzzahl in [0, max)
+function secureRandomInt(max) {
+  const limit = Math.floor(0x100000000 / max) * max; // Werte >= limit verwerfen
+  const buf = new Uint32Array(1);
+  do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+  return buf[0] % max;
+}
+
 function applyCase(word, mode) { switch(mode) { case 'lowercase': return word.toLowerCase(); case 'uppercase': return word.toUpperCase(); default: return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(); } }
-function getRandomSpecialChar() { const specialChars = ['@','#','$','%','&','*','!','?','_','+']; return specialChars[Math.floor(Math.random()*specialChars.length)]; }
-function getRandomNumber() { return Math.floor(Math.random()*10).toString(); }
+function getRandomSpecialChar() { const specialChars = ['@','#','$','%','&','*','!','?','_','+']; return specialChars[secureRandomInt(specialChars.length)]; }
+function getRandomNumber() { return secureRandomInt(10).toString(); }
 
 function generatePassphrase() {
   const numWords = parseInt(document.getElementById('numWords').value, 10);
@@ -122,12 +130,12 @@ function generatePassphrase() {
   if(wordList.length === 0){ document.getElementById('error').textContent = translations[currentLang].errorLoadFile; return ''; }
 
   let passphraseArray = [];
-  for(let i=0;i<numWords;i++){ passphraseArray.push(applyCase(wordList[Math.floor(Math.random()*wordList.length)], caseStyle)); }
+  for(let i=0;i<numWords;i++){ passphraseArray.push(applyCase(wordList[secureRandomInt(wordList.length)], caseStyle)); }
 
   if(specialCharsEnabled || includeNumbers){
     let indices=[];
-    if(specialCharsEnabled && includeNumbers){ let index1=Math.floor(Math.random()*numWords); let index2; do{ index2=Math.floor(Math.random()*numWords); }while(index2===index1); indices=[index1,index2]; }
-    else indices=[Math.floor(Math.random()*numWords)];
+    if(specialCharsEnabled && includeNumbers){ let index1=secureRandomInt(numWords); let index2; do{ index2=secureRandomInt(numWords); }while(index2===index1); indices=[index1,index2]; }
+    else indices=[secureRandomInt(numWords)];
 
     if(specialCharsEnabled && includeNumbers){ passphraseArray[indices[0]]+=getRandomSpecialChar(); passphraseArray[indices[1]]+=getRandomNumber(); }
     else if(specialCharsEnabled) passphraseArray[indices[0]]+=getRandomSpecialChar();
