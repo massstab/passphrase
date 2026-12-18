@@ -2,6 +2,8 @@ let wordList = [];
 let customListLoaded = false; // true, sobald eine eigene Wortliste hochgeladen wurde
 let currentLang = 'de';
 
+// Bei jeder Änderung an den Wortlisten erhöhen, damit Browser nicht die alte Version aus dem Cache nehmen
+const ASSET_VERSION = '20261218';
 const MIN_WORDS = 4;
 const MAX_WORDS = 12;
 const MIN_RECOMMENDED_LIST_SIZE = 2000;
@@ -116,7 +118,7 @@ function setLanguage(lang) {
   if ($('passphrase').textContent) updateStrength();
 
   // Eine selbst hochgeladene Wortliste wird beim Sprachwechsel NICHT überschrieben
-  if (!customListLoaded) loadWordList(lang === 'de' ? 'wordlist.json' : 'wordlist_en.json');
+  if (!customListLoaded) loadWordList((lang === 'de' ? 'wordlist.json' : 'wordlist_en.json') + '?v=' + ASSET_VERSION);
 }
 
 function loadWordList(fileName) {
@@ -259,7 +261,10 @@ function copyToClipboard(text) {
     showClipboardWarning();
     setTimeout(() => { successElem.textContent = ''; }, 6000);
   };
-  const onError = () => { $('error').textContent = t.errorCopy; };
+  const onError = () => {
+    $('error').textContent = t.errorCopy;
+    $('error').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
 
   if (navigator.clipboard && window.isSecureContext) {
     navigator.clipboard.writeText(text).then(onSuccess, onError);
@@ -277,6 +282,8 @@ function copyToClipboard(text) {
 function showClipboardWarning() {
   const warning = $('clipboardWarning');
   warning.style.display = 'block';
+  // Sicherstellen, dass Erfolgsmeldung und Warnung sichtbar sind, auch wenn sie unterhalb des Bildschirms liegen
+  warning.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   let visible = true;
   const interval = setInterval(() => { warning.style.opacity = visible ? '1' : '0'; visible = !visible; }, 500);
   setTimeout(() => { clearInterval(interval); warning.style.display = 'none'; warning.style.opacity = '1'; }, 5000);
