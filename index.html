@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Content-Security-Policy direkt in der Seite, da Coolify (Static) keine Security-Header setzt.
+       Nur eigene Dateien erlaubt; verhindert, dass eingeschleuster Code Passwörter nach aussen sendet. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <title>Passphrase Generator</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/favicon-180x180.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,39 +24,54 @@
     <h1 id="title"></h1>
 
     <div class="option-group">
-      <label id="fileLabel"></label>
+      <label id="fileLabel" for="fileInput"></label>
       <input type="file" id="fileInput" accept=".txt" />
     </div>
 
     <div class="option-group">
-      <label id="numWordsLabel"></label>
-      <input type="number" id="numWords" value="4" min="3" max="12" />
+      <label id="presetLabel" for="preset"></label>
+      <select id="preset">
+        <option value="account" id="presetAccountOption" selected></option>
+        <option value="database" id="presetDatabaseOption"></option>
+      </select>
+      <p id="presetHint" class="hint"></p>
     </div>
 
     <div class="option-group">
-      <label id="caseLabel"></label>
+      <label id="numWordsLabel" for="numWords"></label>
+      <input type="number" id="numWords" value="5" min="4" max="12" />
+    </div>
+
+    <div class="option-group">
+      <label id="caseLabel" for="caseStyle"></label>
       <select id="caseStyle">
-        <option value="lowercase" id="lowercaseOption"></option>
+        <option value="lowercase" id="lowercaseOption" selected></option>
         <option value="capitalized" id="capitalizedOption"></option>
         <option value="uppercase" id="uppercaseOption"></option>
       </select>
     </div>
 
     <div class="option-group">
-      <label id="specialCharsLabel"></label>
+      <label id="specialCharsLabel" for="specialChars"></label>
       <input type="checkbox" id="specialChars" />
       <span id="yesText"></span>
     </div>
 
     <div class="option-group">
-      <label id="includeNumbersLabel"></label>
+      <label id="includeNumbersLabel" for="includeNumbers"></label>
       <input type="checkbox" id="includeNumbers" />
       <span id="yesText2"></span>
     </div>
 
     <div class="option-group">
-      <label id="delimiterLabel"></label>
-      <input type="text" id="delimiter" value="-" placeholder="" />
+      <label id="randomSeparatorsLabel" for="randomSeparators"></label>
+      <input type="checkbox" id="randomSeparators" />
+      <span id="yesText3"></span>
+    </div>
+
+    <div class="option-group">
+      <label id="delimiterLabel" for="delimiter"></label>
+      <input type="text" id="delimiter" value="-" maxlength="3" placeholder="" />
     </div>
 
     <div class="buttons option-group">
@@ -59,6 +81,7 @@
 
     <h3 id="generatedLabel"></h3>
     <p id="passphrase"></p>
+    <p id="strength"></p>
     <p id="error"></p>
     <p id="success"></p>
     <p id="clipboardWarning"></p>

@@ -1,47 +1,57 @@
 # Modern Passphrase Generator
 
-Ein anpassbarer, webbasierter Passphrase-Generator, der starke Passwörter auf Basis von benutzerdefinierten Wortlisten erstellt. Unterstützt Groß-/Kleinschreibung, Sonderzeichen und Zahlen. Ideal für die Erstellung sicherer Passwörter.
+Webbasierter Passphrase-Generator für starke, gut merkbare und leicht abtippbare Passwörter. Alles läuft lokal im Browser – es werden keine Daten an den Server gesendet.
+
+[English version](README_EN.md)
 
 ## Features
-- **Wortlisten-Unterstützung**: Lade eine benutzerdefinierte Wortliste im `.txt`-Format hoch.
-- **Anpassbare Passphrase**: Steuerung der Wortanzahl, Trennzeichen, Groß-/Kleinschreibung und mehr.
-- **Sonderzeichen und Zahlen**: Optionale Einfügung von Sonderzeichen und Zahlen für zusätzliche Sicherheit.
-- **Benutzerfreundliches UI**: Modernes, responsives Design für eine angenehme Benutzererfahrung.
 
-## Installation
+- Zwei Voreinstellungen: **Account-Login** (5 Wörter, zum Abtippen) und **Datenbank / Server** (7 Wörter, wird kopiert)
+- Stärke-Anzeige in Bit
+- Deutsche und englische Wortliste, eigene Wortliste (`.txt`) hochladbar
+- Optional Groß-/Kleinschreibung, Sonderzeichen, Zahl oder zufällige Trennzeichen
+- Dark Mode
 
-1. Lade das Repository herunter oder klone es mit Git:
-   ```bash
-   git clone https://github.com/dein-username/passphrase-generator.git
-   ```
+## Sicherheit
 
-2. Öffne die `index.html` in deinem Browser, um den Generator zu verwenden.
+### Stärke
 
-## Verwendung
+Jedes Wort bringt ≈ **12,6 Bit** (6'360 Wörter). Angenommen wird, dass ein Angreifer Wortliste und Verfahren kennt.
 
-1. Lade eine **`wortliste.txt`-Datei** hoch, die eine Liste von Wörtern enthält. Die Wörter können **durch Leerzeichen** getrennt sein und müssen **nicht in einzelnen Zeilen stehen**, sondern können in einer einzigen Zeile sein (z.B. wie folgt):
+| Wörter | Zeichen | Entropie | Leak, langsamer Hash (bcrypt) | Leak, schneller Hash (MD5), 8-GPU-Rig |
+|---|---|---|---|---|
+| 4 | ~25 | 50 Bit | ~500 Jahre | ~9 Minuten |
+| 5 | ~31 | 63 Bit | Millionen Jahre | ~40 Tage |
+| 6 | ~37 | 76 Bit | ∞ | ~700 Jahre |
+| 7 | ~43 | 88 Bit | ∞ | Millionen Jahre |
 
-   ## Beispiel für eine Wortliste
+*Durchschnittliche Zeit, grobe Größenordnungen.*
 
-   Die Wortliste sollte im `.txt`-Format vorliegen und die Wörter durch Leerzeichen getrennt sein. Ein Beispiel für eine Wortliste könnte folgendermaßen aussehen:
+- **Account-Login (5 Wörter):** Online-Angriffe sind zu langsam. Gefährlich wird es nur, wenn die Website geleakt wird und Passwörter schlecht speichert.
+- **Datenbank / Server (7 Wörter):** Werden kopiert, die Länge spielt keine Rolle. Ohne Sonderzeichen, da `@ : / # % ?` Connection-Strings wie `postgres://user:pass@host` kaputt machen.
+- **Master-Passwörter und Verschlüsselung:** mindestens 6 Wörter.
 
-   ```
-   ABEND AKTION ALARM ALLE ARBEIT AUGEN AUTO BALL BIER BLUME BODEN BÜCHER BURG COUCH DACH DRACHE EIS ENERGIE FLUSS FRANK FREUDE GITARRE HANDEL HAUS HIMMEL KRAFT LICHT LUST MARKE NACHT NASE PFLEGE RAUM ROTE STERN TASCHEN TIER UHR VIER WEIN WIND ZIEL
-   ```
+### Warum keine Sonderzeichen im Standard?
 
-   Die Wörter können beliebig gewählt werden, solange sie durch Leerzeichen getrennt sind. Achte darauf, dass keine Sonderzeichen oder andere Trennzeichen verwendet werden. Du kannst beliebig viele Wörter hinzufügen, um die Passphrase sicherer zu machen.
+Großschreibung bringt 0 Bit, ein Sonderzeichen oder eine Zahl nur ~5 Bit – ein zusätzliches Wort bringt 12,6 Bit. Die Optionen sind nur für Passwort-Richtlinien da. Aus demselben Grund bringt eine größere Wortliste kaum etwas: Jede Verdopplung ergibt nur +1 Bit pro Wort.
 
-2. Wähle die Anzahl der Wörter und passe die Optionen an, wie z.B. die Groß-/Kleinschreibung, Sonderzeichen und Zahlen.
+### Umsetzung
 
-3. Klicke auf "Passphrase generieren", um eine neue Passphrase zu erstellen.
+- Zufall über `crypto.getRandomValues`, ohne Modulo-Bias
+- Wortlisten bereinigt: nur Buchstaben, keine Umlaute, mindestens 4 Zeichen, keine Duplikate
+- Content-Security-Policy als `<meta>`-Tag: Die Seite lädt nur eigene Dateien
+- Kopierte Passphrasen können in der Zwischenablage-Historie bleiben
 
-4. Kopiere die Passphrase mit dem Button "In Zwischenablage kopieren".
+## Deployment
+
+Als statische Seite mit Coolify (Build Pack *Static*), mit aktivierter Weiterleitung auf HTTPS.
+
+Lokal: `python3 -m http.server 8080` und `http://localhost:8080` öffnen (direktes Öffnen von `index.html` funktioniert nicht, da die Wortlisten per `fetch` geladen werden).
 
 ## Lizenz
 
-Dieses Projekt ist unter der [MIT Lizenz](LICENSE) lizenziert.
+[MIT Lizenz](LICENSE)
 
 ## Hinweise
 
 - Der Code wurde von Eric Smith entwickelt und vollständig durch vibe coding generiert.
-```

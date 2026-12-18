@@ -1,45 +1,56 @@
 # Modern Passphrase Generator
 
-A customizable, web-based passphrase generator that creates strong passwords based on user-defined word lists. Supports uppercase/lowercase letters, special characters, and numbers. Ideal for creating secure passwords.
+Web-based passphrase generator for strong, memorable passwords that are easy to type. Everything runs locally in the browser – no data is sent to the server.
+
+[Deutsche Version](README.md)
 
 ## Features
-- **Word List Support**: Upload a custom word list in `.txt` format.
-- **Customizable Passphrase**: Control the number of words, separators, letter casing, and more.
-- **Special Characters and Numbers**: Optionally add special characters and numbers for extra security.
-- **User-Friendly UI**: Modern, responsive design for a pleasant user experience.
 
-## Installation
+- Two presets: **Account login** (5 words, typed by hand) and **Database / server** (7 words, copied)
+- Strength indicator in bits
+- German and English word lists, custom word list (`.txt`) upload
+- Optional capitalization, special characters, a number or random separators
+- Dark mode
 
-1. Download the repository or clone it with Git:
-   ```bash
-   git clone https://github.com/your-username/passphrase-generator.git
-   ```
+## Security
 
-2. Open `index.html` in your browser to use the generator.
+### Strength
 
-## Usage
+Each word adds ≈ **12.6 bits** (6,360 words). The attacker is assumed to know the word list and the method.
 
-1. Upload a **`wordlist.txt` file** containing a list of words. The words can be **separated by spaces** and do **not need to be on separate lines**—they can be in a single line, for example:
+| Words | Characters | Entropy | Leak, slow hash (bcrypt) | Leak, fast hash (MD5), 8-GPU rig |
+|---|---|---|---|---|
+| 4 | ~25 | 50 bits | ~500 years | ~9 minutes |
+| 5 | ~31 | 63 bits | millions of years | ~40 days |
+| 6 | ~37 | 76 bits | ∞ | ~700 years |
+| 7 | ~43 | 88 bits | ∞ | millions of years |
 
-   ## Example Word List
+*Average time, rough orders of magnitude.*
 
-   The word list should be in `.txt` format with words separated by spaces. An example word list could look like this:
+- **Account login (5 words):** Online attacks are too slow. It only gets dangerous if the website leaks and stores passwords poorly.
+- **Database / server (7 words):** Copied, so length doesn't matter. No special characters, because `@ : / # % ?` break connection strings like `postgres://user:pass@host`.
+- **Master passwords and encryption:** at least 6 words.
 
-   ```
-   EVENING ACTION ALARM ALL WORK EYES CAR BALL BEER FLOWER FLOOR BOOKS CASTLE COUCH ROOF DRAGON ICE ENERGY RIVER FRANK JOY GUITAR TRADE HOUSE SKY POWER LIGHT DESIRE BRAND NIGHT NOSE CARE ROOM RED STAR BAGS ANIMAL CLOCK FOUR WINE WIND GOAL
-   ```
+### Why no special characters by default?
 
-   Words can be chosen freely as long as they are space-separated. Make sure not to use special characters or other separators. You can add as many words as you like to make the passphrase more secure.
+Capitalization adds 0 bits, a special character or number only ~5 bits – one extra word adds 12.6 bits. The options exist only for password policies. For the same reason a larger word list hardly helps: each doubling adds just +1 bit per word.
 
-2. Select the number of words and adjust options such as letter casing, special characters, and numbers.
+### Implementation
 
-3. Click "Generate Passphrase" to create a new passphrase.
+- Randomness via `crypto.getRandomValues`, without modulo bias
+- Cleaned word lists: letters only, no umlauts, at least 4 characters, no duplicates
+- Content Security Policy as a `<meta>` tag: the page only loads its own files
+- Copied passphrases may remain in the clipboard history
 
-4. Copy the passphrase using the "Copy to Clipboard" button.
+## Deployment
+
+As a static site with Coolify (build pack *Static*), with the HTTPS redirect enabled.
+
+Locally: run `python3 -m http.server 8080` and open `http://localhost:8080` (opening `index.html` directly doesn't work, because the word lists are loaded via `fetch`).
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+[MIT License](LICENSE)
 
 ## Notes
 

@@ -144,3 +144,28 @@ select.dark-mode {
   border-radius: 4px;
 }
 
+
+#strength {
+    margin-top: -10px;
+    font-size: 0.95em;
+    font-weight: bold;
+}
+
+.strength-0 { color: #d32f2f; }
+.strength-1 { color: #e67e00; }
+.strength-2 { color: #2e7d32; }
+.strength-3 { color: #1b5e20; }
+
+body.dark-mode .strength-2,
+body.dark-mode .strength-3 { color: #66bb6a; }
+
+input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.hint {
+    font-size: 0.85em;
+    color: #777;
+    margin: 5px 0 0;
+}
